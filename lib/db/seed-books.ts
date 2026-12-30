@@ -33,8 +33,8 @@ async function batchInsertBooks(
 ) {
   const insertBookAndAuthorsQuery = `
     WITH inserted_book AS (
-      INSERT INTO books (isbn, isbn13, title, publication_year, publisher, image_url, description, num_pages, language_code, text_reviews_count, ratings_count, average_rating, series, popular_shelves)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+      INSERT INTO books (isbn, isbn13, title, publication_year, publisher, image_url, description, num_pages, language_code, text_reviews_count, ratings_count, average_rating, series, popular_shelves, title_tsv)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $3)
       ON CONFLICT (isbn) DO NOTHING
       RETURNING id
     )
@@ -71,7 +71,7 @@ async function batchInsertBooks(
 async function main() {
   try {
     const bookCount = await processEntities<BookData>(
-      path.resolve('./lib/db/books-full.json'),
+      path.resolve(process.argv[2] ?? './lib/db/books.json'),
       CHECKPOINT_FILE,
       BATCH_SIZE,
       batchInsertBooks,
