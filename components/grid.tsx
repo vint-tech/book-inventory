@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Book } from '@/lib/db/schema';
 import { Photo } from './photo';
 import { SearchParams, stringifySearchParams } from '@/lib/url-state';
+import { T } from '@/lib/i18n/provider';
 
 export async function BooksGrid({
   books,
@@ -14,7 +15,7 @@ export async function BooksGrid({
     <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7">
       {!books?.length ? (
         <p className="text-center text-muted-foreground col-span-full">
-          No books found.
+          <T k="grid.noBooks" />
         </p>
       ) : (
         books.map((book, index) => (

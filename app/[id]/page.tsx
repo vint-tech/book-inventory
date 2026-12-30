@@ -11,6 +11,7 @@ import { Photo } from '@/components/photo';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Link from 'next/link';
 import { SearchParams, stringifySearchParams } from '@/lib/url-state';
+import { T } from '@/lib/i18n/provider';
 
 const LANGUAGES = [
   { value: 'en', label: 'English' },
@@ -23,10 +24,9 @@ const LANGUAGES = [
   { value: 'por', label: 'Portuguese' },
 ];
 
-function getLanguageLabel(code: string | null): string {
-  if (!code) return 'Unknown';
-  const language = LANGUAGES.find((lang) => lang.value === code.toLowerCase());
-  return language ? language.label : 'Unknown';
+function BookLanguage({ code }: { code: string | null }) {
+  const language = LANGUAGES.find((lang) => lang.value === code?.toLowerCase());
+  return <T k={`bookLanguage.${language ? language.value : 'unknown'}`} />;
 }
 
 // Prerender the first page of books
@@ -38,12 +38,10 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function Page(
-  props: {
-    params: Promise<{ id: string }>;
-    searchParams: Promise<SearchParams>;
-  }
-) {
+export default async function Page(props: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SearchParams>;
+}) {
   const searchParams = await props.searchParams;
   const params = await props.params;
   const book = await fetchBookById(params.id);
@@ -52,7 +50,7 @@ export default async function Page(
     <ScrollArea className="px-4 h-full">
       <Button variant="ghost" className="mb-4" asChild>
         <Link href={`/?${stringifySearchParams(searchParams)}`}>
-          <ArrowLeftIcon className="mr-2 h-4 w-4" /> Back to Books
+          <ArrowLeftIcon className="mr-2 h-4 w-4" /> <T k="book.back" />
         </Link>
       </Button>
 
@@ -83,7 +81,10 @@ export default async function Page(
               {Number(book.average_rating).toFixed(1)}
             </span>
             <span className="text-gray-600 ml-2">
-              ({Number(book.ratings_count).toLocaleString()} ratings)
+              <T
+                k="book.ratings"
+                params={{ count: Number(book.ratings_count).toLocaleString() }}
+              />
             </span>
           </div>
 
@@ -92,18 +93,28 @@ export default async function Page(
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div className="flex items-center">
               <BookOpenIcon className="w-5 h-5 mr-2 text-gray-600" />
-              <span>{book.num_pages} pages</span>
+              <span>
+                <T k="book.pages" params={{ count: book.num_pages ?? '' }} />
+              </span>
             </div>
             <div className="flex items-center">
               <GlobeIcon className="w-5 h-5 mr-2 text-gray-600" />
-              <span>{getLanguageLabel(book.language_code)}</span>
+              <span>
+                <BookLanguage code={book.language_code} />
+              </span>
             </div>
             <div className="flex items-center">
               <CalendarIcon className="w-5 h-5 mr-2 text-gray-600" />
               <span>{book.publication_year}</span>
             </div>
             <div className="flex items-center">
-              <span>ISBN: {book.isbn || 'None'}</span>
+              <span>
+                {book.isbn ? (
+                  <T k="book.isbn" params={{ isbn: book.isbn }} />
+                ) : (
+                  <T k="book.isbnNone" />
+                )}
+              </span>
             </div>
           </div>
         </div>

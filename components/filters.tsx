@@ -14,6 +14,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/lib/i18n/provider';
+import { LOCALES, LOCALE_NAMES, isLocale } from '@/lib/i18n/messages';
 import {
   SearchParams,
   parseSearchParams,
@@ -56,6 +58,7 @@ interface FilterProps {
 function FilterBase({ searchParams }: FilterProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { t, locale, setLocale } = useI18n();
 
   const initialFilters = parseSearchParams(Object.fromEntries(searchParams));
   const [optimisticFilters, setOptimisticFilters] =
@@ -110,7 +113,7 @@ function FilterBase({ searchParams }: FilterProps) {
       <ScrollArea className="flex-grow">
         <div className="p-2 space-y-4">
           <div>
-            <Label htmlFor="year-range">Publication Year</Label>
+            <Label htmlFor="year-range">{t('filters.publicationYear')}</Label>
             <Slider
               id="year-range"
               min={1950}
@@ -129,7 +132,7 @@ function FilterBase({ searchParams }: FilterProps) {
           </div>
 
           <div>
-            <Label htmlFor="rating">Minimum Rating</Label>
+            <Label htmlFor="rating">{t('filters.minimumRating')}</Label>
             <Slider
               id="rating"
               min={0}
@@ -143,24 +146,26 @@ function FilterBase({ searchParams }: FilterProps) {
             />
             <div className="flex justify-between mt-1 text-sm text-muted-foreground">
               <span>0</span>
-              <span>{optimisticFilters.rtg || 0} stars</span>
+              <span>
+                {t('filters.stars', { rating: optimisticFilters.rtg || 0 })}
+              </span>
               <span>5</span>
             </div>
           </div>
 
           <div>
-            <Label htmlFor="language">Language</Label>
+            <Label htmlFor="language">{t('filters.language')}</Label>
             <Select
               value={optimisticFilters.lng || 'en'}
               onValueChange={(value) => handleFilterChange('lng', value)}
             >
               <SelectTrigger id="language" className="mt-2">
-                <SelectValue placeholder="Select language" />
+                <SelectValue placeholder={t('filters.selectLanguage')} />
               </SelectTrigger>
               <SelectContent>
                 {LANGUAGES.map((lang) => (
                   <SelectItem key={lang.value} value={lang.value}>
-                    {lang.label}
+                    {t(`bookLanguage.${lang.value}`)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -168,7 +173,7 @@ function FilterBase({ searchParams }: FilterProps) {
           </div>
 
           <div>
-            <Label htmlFor="page-range">Number of Pages</Label>
+            <Label htmlFor="page-range">{t('filters.numberOfPages')}</Label>
             <Slider
               id="page-range"
               min={1}
@@ -187,7 +192,7 @@ function FilterBase({ searchParams }: FilterProps) {
           </div>
 
           <div>
-            <Label>Book Lists</Label>
+            <Label>{t('filters.bookLists')}</Label>
             <ScrollArea className="h-[200px] mt-2">
               {LISTS.map((list) => (
                 <div
@@ -203,7 +208,7 @@ function FilterBase({ searchParams }: FilterProps) {
                     onCheckedChange={() => handleListToggle(list.isbns)}
                   />
                   <Label htmlFor={`list-${list.name.toLowerCase()}`}>
-                    {list.name}
+                    {t(`list.${list.name}`)}
                   </Label>
                 </div>
               ))}
@@ -212,17 +217,37 @@ function FilterBase({ searchParams }: FilterProps) {
         </div>
       </ScrollArea>
 
-      {Object.keys(optimisticFilters).length > 0 && (
-        <div className="p-4 border-t">
+      <div className="p-4 border-t space-y-4">
+        {Object.keys(optimisticFilters).length > 0 && (
           <Button
             variant="outline"
             className="w-full"
             onClick={handleClearFilters}
           >
-            Clear all filters
+            {t('filters.clearAll')}
           </Button>
+        )}
+        <div>
+          <Label htmlFor="interface-language">
+            {t('interfaceLanguage.label')}
+          </Label>
+          <Select
+            value={locale}
+            onValueChange={(value) => isLocale(value) && setLocale(value)}
+          >
+            <SelectTrigger id="interface-language" className="mt-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LOCALES.map((code) => (
+                <SelectItem key={code} value={code}>
+                  {LOCALE_NAMES[code]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@
     "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
+    "test": "tsx --test lib/i18n/translate.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "db:migrate": "tsx lib/db/migrate.ts",

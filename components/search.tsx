@@ -7,11 +7,13 @@ import { SearchIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useSearchParams } from 'next/navigation';
 import { useBackpressure } from '@/lib/use-backpressure';
+import { useI18n } from '@/lib/i18n/provider';
 
 function SearchBase({ initialQuery }: { initialQuery: string }) {
   let [inputValue, setInputValue] = useState(initialQuery);
   let inputRef = useRef<HTMLInputElement>(null);
   let { triggerUpdate, shouldSuspend, formRef } = useBackpressure();
+  let { t } = useI18n();
 
   async function handleSubmit(formData: FormData) {
     let query = formData.get('search') as string;
@@ -46,7 +48,7 @@ function SearchBase({ initialQuery }: { initialQuery: string }) {
       className="relative flex flex-1 flex-shrink-0 w-full rounded shadow-sm"
     >
       <label htmlFor="search" className="sr-only">
-        Search
+        {t('search.label')}
       </label>
       <SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
@@ -55,7 +57,7 @@ function SearchBase({ initialQuery }: { initialQuery: string }) {
         type="text"
         name="search"
         id="search"
-        placeholder="Search books..."
+        placeholder={t('search.placeholder')}
         value={inputValue}
         className="w-full border-0 px-10 py-6 text-base md:text-sm overflow-hidden focus-visible:ring-0"
       />
