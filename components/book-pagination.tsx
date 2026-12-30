@@ -9,6 +9,7 @@ import {
   PaginationItem,
 } from '@/components/ui/pagination';
 import { SearchParams } from '@/lib/url-state';
+import { useI18n } from '@/lib/i18n/provider';
 
 function FormValues({
   searchParams,
@@ -44,6 +45,8 @@ export function BookPagination({
   totalResults: number;
   searchParams: SearchParams;
 }) {
+  const { t } = useI18n();
+
   if (totalPages <= 1) {
     return null;
   }
@@ -69,8 +72,11 @@ export function BookPagination({
         </PaginationItem>
 
         <div className="text-sm text-muted-foreground">
-          {totalResults.toLocaleString()} results (
-          {currentPage.toLocaleString()} of {totalPages.toLocaleString()})
+          {t('results', {
+            total: totalResults.toLocaleString(),
+            page: currentPage.toLocaleString(),
+            pages: totalPages.toLocaleString(),
+          })}
         </div>
 
         <PaginationItem>
